@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Store | Kyrios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw.js"></script>
+  <link rel="stylesheet" href="assets/jolt.css" />
+  <script src="assets/jolt.js"></script>
+</head>
+<body data-page="stores" class="bg-white text-ink antialiased">
+  <div data-announce></div>
+  <div class="border-b border-line"><div data-header></div></div>
+
+  <main class="mx-auto max-w-[1440px] px-6 lg:px-10">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-3 pt-8 text-[13px] text-mute">
+      <a href="index.html" class="hover:text-ink">Home</a><span aria-hidden="true">/</span><span class="text-ink">Find Store</span>
+    </nav>
+    <div class="mt-8 text-center">
+      <h1 class="text-4xl font-medium tracking-tight sm:text-[56px]">Find Store</h1>
+      <p class="mt-3 text-[14px] text-mute">Try on, get fitted and pick up online orders at any Kyrios store.</p>
+    </div>
+
+    <!-- Locator -->
+    <section class="mt-12 grid gap-5 lg:grid-cols-[1fr_1.75fr]">
+      <ul id="list" class="space-y-3" aria-label="Stores"></ul>
+      <div class="overflow-hidden rounded-xl bg-card">
+        <iframe id="map" title="Store map" class="block h-[420px] w-full grayscale lg:h-full lg:min-h-[560px]" style="width:100%" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+
+    <!-- Feature store -->
+    <section class="grid items-center gap-8 py-24 lg:grid-cols-[1.75fr_1fr] lg:gap-10">
+      <div data-clip class="overflow-hidden rounded-xl"><img src="https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=1600&q=80&auto=format&fit=crop" alt="Customer browsing jackets at Kyrios Shibuya" class="aspect-[16/9] w-full object-cover grayscale" /></div>
+      <div>
+        <h2 class="text-4xl font-medium leading-[1.05] tracking-tight lg:text-[46px]">Find Your Perfect Look at Kyrios' Stylish New Store in Tokyo</h2>
+        <p class="mt-5 max-w-[440px] text-[15px] leading-relaxed text-mute">Welcome to the newest Kyrios outlet in Shibuya, Japan! Step into our stylish and trendy store and discover the latest in fashion and apparel. Come and experience the unique and vibrant atmosphere.</p>
+        <p class="mt-8 text-[17px] font-semibold">Come and Enjoy Sale!</p>
+        <p class="mt-3 text-7xl font-medium tracking-[-0.04em] lg:text-[88px] lg:leading-none tabular-nums" data-count="50" data-suffix="%">0%</p>
+        <a href="https://maps.google.com/?q=Shibuya+Tokyo" target="_blank" rel="noopener" class="mt-6 inline-flex h-11 items-center rounded-full bg-ink px-12 text-[14px] font-medium text-white btn-sweep-ink">See On Maps</a>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="mx-auto max-w-[820px] pb-28">
+      <h2 class="text-center text-3xl font-medium tracking-tight sm:text-[40px]">FAQ</h2>
+      <p class="mt-3 text-center text-[14px] text-mute">Shipping, returns and in-store services.</p>
+      <div id="faqs" class="mt-10 space-y-3"></div>
+    </section>
+  </main>
+
+  <div data-footer></div>
+
+  <script>
+    const J = window.JOLT;
+    const stores = [
+      { city: 'Tokyo', name: 'Kyrios Shibuya', addr: '1-23-10 Jinnan, Shibuya City, Tokyo', hours: 'Daily 10:00 - 21:00', tag: 'New', q: 'Jinnan Shibuya Tokyo' },
+      { city: 'Osaka', name: 'Kyrios Umeda', addr: '3-1-3 Umeda, Kita Ward, Osaka', hours: 'Daily 10:00 - 20:00', q: 'Umeda Osaka' },
+      { city: 'Seoul', name: 'Kyrios Seongsu', addr: '14 Yeonmujang-gil, Seongdong-gu, Seoul', hours: 'Daily 11:00 - 21:00', q: 'Seongsu Seoul' },
+      { city: 'Taipei', name: 'Kyrios Xinyi', addr: '11 Songshou Rd, Xinyi District, Taipei', hours: 'Daily 11:00 - 21:30', q: 'Xinyi Taipei' },
+    ];
+    let active = 0;
+    const map = document.getElementById('map');
+    const render = () => {
+      document.getElementById('list').innerHTML = stores.map((s, i) => `
+        <li>
+          <button type="button" data-store="${i}" aria-pressed="${i === active}"
+            class="w-full rounded-xl border p-5 text-left transition-colors ${i === active ? 'border-ink' : 'border-line hover:border-ink/50'}">
+            <span class="flex items-center justify-between">
+              <span class="text-[18px] font-medium">${s.name}</span>
+              ${s.tag ? `<span class="rounded-full bg-ink px-2.5 py-0.5 text-[11px] text-white">${s.tag}</span>` : ''}
+            </span>
+            <span class="mt-2 block text-[14px] text-mute">${s.addr}</span>
+            <span class="mt-1 block text-[14px]">${s.hours}</span>
+          </button>
+        </li>`).join('');
+      map.src = `https://www.google.com/maps?q=${encodeURIComponent(stores[active].q)}&z=15&output=embed`;
+    };
+    document.getElementById('list').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-store]');
+      if (b) { active = Number(b.dataset.store); render(); }
+    });
+    render();
+
+    const faqs = [
+      ['How long does shipping take?', 'Orders ship within 24 hours. Delivery takes 3-4 working days. Order before the cut-off on any product page for next day delivery.'],
+      ['How do returns and exchanges work?', 'Return unworn items within 30 days for a full refund. Exchange sizes for free online or at any Kyrios store.'],
+      ['Can I pick up an online order in store?', 'Yes. Choose a store at checkout and we email you when the order is ready, usually within 2 hours.'],
+      ['Do you repair gear?', 'The Shibuya store has a repair counter for zips, seams and down jackets. Most repairs take one week.'],
+    ];
+    document.getElementById('faqs').innerHTML = faqs.map(([q, a], i) => `
+      <details ${i === 0 ? 'open' : ''} class="rounded-xl border border-line px-5 py-4">
+        <summary class="flex items-center justify-between gap-4 text-[16px] font-medium">${q}
+          <svg class="acc-chev h-4 w-4 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <p class="mt-3 text-[14px] leading-relaxed text-mute">${a}</p>
+      </details>`).join('');
+  </script>
+</body>
+</html>

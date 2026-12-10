@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Store | Kyrios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw.js"></script>
+  <link rel="stylesheet" href="assets/jolt.css" />
+  <script src="assets/jolt.js"></script>
+</head>
+<body data-page="store" class="bg-white text-ink antialiased">
+  <div data-announce></div>
+  <div class="border-b border-line"><div data-header></div></div>
+
+  <main class="mx-auto max-w-[1440px] px-6 pb-28 lg:px-10">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-3 pt-8 text-[13px] text-mute">
+      <a href="index.html" class="hover:text-ink">Home</a><span aria-hidden="true">/</span><span class="text-ink">Store</span>
+    </nav>
+
+    <div class="mt-8 text-center">
+      <h1 id="title" class="text-4xl font-medium tracking-tight sm:text-[56px]">All Products</h1>
+      <p class="mt-3 text-[14px] text-mute">Outerwear, layers and gear built for long days outside.</p>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div id="cats" class="no-scrollbar -mx-6 flex gap-2 overflow-x-auto px-6 lg:mx-0 lg:px-0" role="group" aria-label="Filter by category"></div>
+      <div class="flex gap-3">
+        <label class="relative flex-1 lg:w-64 lg:flex-none">
+          <span class="sr-only">Search products</span>
+          <input id="q" type="search" placeholder="Search" class="h-11 w-full rounded-full bg-card pl-5 pr-11 text-[14px] outline-none placeholder:text-mute focus:ring-2 focus:ring-ink" />
+          <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </span>
+        </label>
+        <label class="relative">
+          <span class="sr-only">Sort</span>
+          <select id="sort" class="h-11 appearance-none rounded-full bg-card pl-5 pr-10 text-[14px] outline-none focus:ring-2 focus:ring-ink">
+            <option value="new">Newest</option>
+            <option value="low">Price: low to high</option>
+            <option value="high">Price: high to low</option>
+          </select>
+          <svg class="pointer-events-none absolute right-4 top-1/2 h-3.5 w-3.5 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </label>
+      </div>
+    </div>
+
+    <p id="count" class="mt-6 text-[13px] text-mute" aria-live="polite"></p>
+    <div id="grid" class="mt-4 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5"></div>
+    <div id="empty" class="hidden py-24 text-center">
+      <p class="text-[18px] font-medium">Nothing matches that search.</p>
+      <p class="mt-2 text-[14px] text-mute">Try a different word or view every category.</p>
+      <button type="button" id="reset" class="mt-6 inline-flex h-11 items-center rounded-full bg-ink px-12 text-[14px] font-medium text-white hover:bg-black/80">Show all products</button>
+    </div>
+  </main>
+
+  <div data-newsletter-slot></div>
+  <div data-footer></div>
+
+  <script>
+    const J = window.JOLT;
+    const params = new URLSearchParams(location.search);
+    let cat = J.CATEGORIES.includes(params.get('cat')) ? params.get('cat') : 'All';
+    const q = document.getElementById('q');
+    const sort = document.getElementById('sort');
+    if (params.get('focus') === 'search') q.focus();
+
+    const renderCats = () => {
+      document.getElementById('cats').innerHTML = ['All', ...J.CATEGORIES].map((c) => `
+        <button type="button" data-cat="${c}" aria-pressed="${c === cat}"
+          class="h-11 shrink-0 rounded-full border px-5 text-[14px] transition-colors ${c === cat ? 'border-ink bg-ink text-white' : 'border-line hover:border-ink'}">${c}</button>`).join('');
+    };
+
+    const render = () => {
+      let list = J.PRODUCTS.filter((p) => (cat === 'All' || p.cat === cat) && p.name.toLowerCase().includes(q.value.trim().toLowerCase()));
+      if (sort.value === 'low') list = [...list].sort((a, b) => a.price - b.price);
+      if (sort.value === 'high') list = [...list].sort((a, b) => b.price - a.price);
+      document.getElementById('title').textContent = cat === 'All' ? 'All Products' : cat;
+      document.getElementById('count').textContent = `${list.length} ${list.length === 1 ? 'product' : 'products'}`;
+      document.getElementById('grid').innerHTML = list.map(J.card).join('');
+      document.getElementById('empty').classList.toggle('hidden', list.length > 0);
+      renderCats();
+    };
+
+    document.getElementById('cats').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cat]');
+      if (!b) return;
+      cat = b.dataset.cat;
+      const url = new URL(location); cat === 'All' ? url.searchParams.delete('cat') : url.searchParams.set('cat', cat);
+      history.replaceState(null, '', url);
+      render();
+    });
+    q.addEventListener('input', render);
+    sort.addEventListener('change', render);
+    document.getElementById('reset').addEventListener('click', () => { cat = 'All'; q.value = ''; render(); });
+    render();
+  </script>
+</body>
+</html>

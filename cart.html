@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart | Kyrios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw.js"></script>
+  <link rel="stylesheet" href="assets/jolt.css" />
+  <script src="assets/jolt.js"></script>
+</head>
+<body data-page="cart" class="bg-white text-ink antialiased">
+  <div data-announce></div>
+  <div class="border-b border-line"><div data-header></div></div>
+
+  <main class="mx-auto max-w-[1440px] px-6 pb-28 lg:px-10">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-3 pt-8 text-[13px] text-mute">
+      <a href="index.html" class="hover:text-ink">Home</a><span aria-hidden="true">/</span><span class="text-ink">Cart</span>
+    </nav>
+    <h1 class="mt-8 text-4xl font-medium tracking-tight sm:text-[56px]">Your Cart</h1>
+
+    <div id="filled" class="mt-10 grid gap-10 lg:grid-cols-[1.6fr_1fr]">
+      <ul id="lines" class="divide-y divide-line border-y border-line"></ul>
+
+      <aside class="h-fit rounded-xl border border-line p-6 lg:sticky lg:top-6">
+        <h2 class="text-[20px] font-medium">Order Summary</h2>
+        <dl class="mt-6 space-y-3 text-[14px]">
+          <div class="flex justify-between"><dt class="text-mute">Subtotal</dt><dd id="sub" class="tabular-nums"></dd></div>
+          <div class="flex justify-between"><dt class="text-mute">Season discount (10%)</dt><dd id="disc" class="tabular-nums"></dd></div>
+          <div class="flex justify-between"><dt class="text-mute">Shipping</dt><dd id="ship" class="tabular-nums"></dd></div>
+          <div class="flex justify-between border-t border-line pt-4 text-[18px] font-semibold"><dt>Total</dt><dd id="total" class="tabular-nums"></dd></div>
+        </dl>
+        <p id="free" class="mt-4 rounded-full bg-card px-4 py-2.5 text-[13px]"></p>
+        <button id="checkout" type="button" class="mt-6 h-12 w-full rounded-full bg-ink text-[14px] font-medium text-white btn-sweep-ink">Checkout</button>
+        <p id="checkout-msg" class="mt-3 text-center text-[13px] text-mute" aria-live="polite"></p>
+        <a href="shop.html" class="mt-2 block text-center text-[14px] underline">Continue shopping</a>
+      </aside>
+    </div>
+
+    <div id="empty" class="hidden py-24 text-center">
+      <p class="text-[22px] font-medium">Your cart is empty.</p>
+      <p class="mt-2 text-[14px] text-mute">Add something from the new arrivals to get started.</p>
+      <a href="shop.html" class="mt-6 inline-flex h-11 items-center rounded-full bg-ink px-12 text-[14px] font-medium text-white hover:bg-black/80">Shop Now</a>
+    </div>
+
+    <section class="pt-28">
+      <h2 class="text-center text-3xl font-medium tracking-tight sm:text-[40px]">You might also like</h2>
+      <div id="related" class="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5"></div>
+    </section>
+  </main>
+
+  <div data-footer></div>
+
+  <script>
+    const J = window.JOLT;
+    const FREE = 150;
+    const render = () => {
+      const items = J.cart.items();
+      document.getElementById('filled').classList.toggle('hidden', !items.length);
+      document.getElementById('empty').classList.toggle('hidden', !!items.length);
+      document.getElementById('lines').innerHTML = items.map((it, i) => {
+        const p = J.byId(it.id);
+        return `
+        <li class="flex gap-4 py-6 sm:gap-6">
+          <a href="product.html?id=${p.id}" class="w-24 shrink-0 overflow-hidden rounded-xl bg-card sm:w-32">
+            <img src="${J.IMG(p.imgs[0], 300)}" alt="${p.name}" class="aspect-[4/5] w-full object-cover" />
+          </a>
+          <div class="flex flex-1 flex-col">
+            <div class="flex justify-between gap-4">
+              <div>
+                <a href="product.html?id=${p.id}" class="text-[16px] font-medium hover:underline">${p.name}</a>
+                <p class="mt-1 text-[13px] text-mute">${p.cat}, size ${it.size}</p>
+              </div>
+              <p class="text-[16px] font-semibold tabular-nums">${J.money(p.price * it.qty)}</p>
+            </div>
+            <div class="mt-auto flex items-center justify-between pt-4">
+              <div class="flex items-center rounded-full border border-line">
+                <button type="button" data-dec="${i}" class="grid h-9 w-9 place-items-center" aria-label="Decrease quantity">−</button>
+                <span class="w-8 text-center text-[14px] tabular-nums" aria-live="polite">${it.qty}</span>
+                <button type="button" data-inc="${i}" class="grid h-9 w-9 place-items-center" aria-label="Increase quantity">+</button>
+              </div>
+              <button type="button" data-remove="${i}" class="text-[13px] text-mute underline hover:text-ink">Remove</button>
+            </div>
+          </div>
+        </li>`;
+      }).join('');
+      const sub = items.reduce((n, it) => n + J.byId(it.id).price * it.qty, 0);
+      const disc = sub * 0.1;
+      const ship = sub - disc >= FREE || !sub ? 0 : 8;
+      document.getElementById('sub').textContent = J.money(sub);
+      document.getElementById('disc').textContent = `-${J.money(disc)}`;
+      document.getElementById('ship').textContent = ship ? J.money(ship) : 'Free';
+      document.getElementById('total').textContent = J.money(sub - disc + ship);
+      const left = FREE - (sub - disc);
+      document.getElementById('free').textContent = left > 0 ? `Add ${J.money(left)} more for free shipping.` : 'Your order ships free.';
+    };
+    document.getElementById('lines').addEventListener('click', (e) => {
+      const items = J.cart.items();
+      const t = e.target.closest('[data-inc],[data-dec],[data-remove]');
+      if (!t) return;
+      const i = Number(t.dataset.inc ?? t.dataset.dec ?? t.dataset.remove);
+      if ('inc' in t.dataset) items[i].qty++;
+      if ('dec' in t.dataset) items[i].qty = Math.max(1, items[i].qty - 1);
+      if ('remove' in t.dataset) {
+        const li = t.closest('li');
+        const done = () => { items.splice(i, 1); J.cart.save(items); render(); };
+        if (J.RM) return done();
+        li.animate([{ opacity: 1, transform: 'none', height: li.offsetHeight + 'px' }, { opacity: 0, transform: 'translateX(-24px)', height: li.offsetHeight + 'px', offset: .5 }, { opacity: 0, height: '0px', paddingTop: 0, paddingBottom: 0 }], { duration: 650, easing: J.EASE }).onfinish = done;
+        return;
+      }
+      J.cart.save(items); render();
+    });
+    document.getElementById('checkout').addEventListener('click', () => {
+      document.getElementById('checkout-msg').textContent = 'Checkout is not connected yet. Your cart is saved on this device.';
+    });
+    // re-render after "add" from related cards
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-add]')) setTimeout(render, 0); });
+    render();
+    document.getElementById('related').innerHTML = [9, 11, 6, 14].map((id) => J.card(J.byId(id))).join('');
+  </script>
+</body>
+</html>

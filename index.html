@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kyrios | Outdoor Apparel & Gear</title>
+  <meta name="description" content="Kyrios Sport Project: high-performance outerwear and outdoor gear." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw.js"></script>
+  <link rel="stylesheet" href="assets/jolt.css" />
+  <script src="assets/jolt.js"></script>
+</head>
+<body data-page="home" class="bg-white text-ink antialiased">
+  <div data-announce></div>
+
+  <!-- Hero -->
+  <header class="hero-full relative isolate flex flex-col overflow-hidden on-dark">
+    <div class="absolute inset-0 -z-10 will-change-transform" data-parallax>
+      <video data-hero-img autoplay muted loop playsinline aria-label="Cinematic outdoor showreel" class="h-full w-full object-cover">
+        <source src="assets/hero-showreel-5-30.mp4" type="video/mp4" />
+      </video>
+    </div>
+    <div class="absolute inset-0 -z-10 bg-black/35"></div>
+    <div data-header="overlay"></div>
+    <div class="mx-auto flex w-full max-w-[1440px] flex-1 flex-col items-center px-6 pb-12 pt-6 text-center text-white lg:pb-16">
+      <h1 data-split class="mt-auto text-5xl font-medium tracking-[-0.03em] sm:text-6xl lg:text-[84px] lg:leading-none">Kyrios Sport Project</h1>
+      <p data-intro style="--d:.8s" class="mt-6 max-w-[620px] text-[14px] leading-relaxed text-white/90 sm:text-[15px]">
+        Introducing our latest collection, designed specifically for outdoor enthusiasts. Features a range of high-performance outerwear in bold and vibrant colors and patterns to choose from.
+      </p>
+      <a data-intro style="--d:1s" href="shop.html" class="mt-auto inline-flex h-11 items-center rounded-full bg-white px-14 text-[14px] font-medium text-ink btn-sweep">Shop Now</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- New Arrivals -->
+    <section id="arrivals" class="mx-auto max-w-[1440px] px-6 pb-24 pt-20 lg:px-10">
+      <div class="text-center">
+        <h2 class="text-3xl font-medium tracking-tight sm:text-[40px]">New Arrivals</h2>
+        <p class="mt-3 text-[14px] text-mute">Our new arrivals are built to withstand your activities while keeping you looking your best!</p>
+      </div>
+      <div id="product-grid" class="mt-12 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5"></div>
+      <div class="mt-12 text-center">
+        <a href="shop.html" class="inline-flex h-11 items-center rounded-full bg-ink px-14 text-[14px] font-medium text-white btn-sweep-ink">See All</a>
+      </div>
+    </section>
+
+    <!-- Tokyo store -->
+    <section id="store" class="mx-auto grid max-w-[1440px] items-center gap-8 px-6 py-16 lg:grid-cols-[1.75fr_1fr] lg:gap-10 lg:px-10">
+      <div data-clip class="overflow-hidden rounded-xl"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&q=80&auto=format&fit=crop" alt="Inside the Kyrios outlet in Shibuya" class="aspect-[16/9] w-full object-cover grayscale" /></div>
+      <div>
+        <h2 class="text-4xl font-medium leading-[1.05] tracking-tight lg:text-[46px]">Find Your Perfect Look at Kyrios' Stylish New Store in Tokyo</h2>
+        <p class="mt-5 max-w-[440px] text-[15px] leading-relaxed text-mute">
+          Welcome to the newest Kyrios outlet in Shibuya, Japan! Step into our stylish and trendy store and discover the latest in fashion and apparel. Come and experience the unique and vibrant atmosphere.
+        </p>
+        <p class="mt-8 text-[17px] font-semibold">Come and Enjoy Sale!</p>
+        <p class="mt-3 text-7xl font-medium tracking-[-0.04em] lg:text-[88px] lg:leading-none tabular-nums" data-count="50" data-suffix="%">0%</p>
+        <a href="stores.html" class="mt-6 inline-flex h-11 items-center rounded-full bg-ink px-12 text-[14px] font-medium text-white btn-sweep-ink">See On Maps</a>
+      </div>
+    </section>
+
+    <!-- Featured Collections -->
+    <section id="collections" class="mx-auto max-w-[1440px] px-6 pb-28 pt-20 lg:px-10">
+      <div class="text-center">
+        <h2 class="text-3xl font-medium tracking-tight sm:text-[40px]">Featured Collections</h2>
+        <p class="mt-3 text-[14px] text-mute">Dare to mix and match! Check our collections to level up your fashion game</p>
+      </div>
+      <div id="bento" class="mt-12 grid gap-5 md:grid-cols-3"></div>
+    </section>
+
+    <div data-newsletter-slot></div>
+  </main>
+
+  <div data-footer></div>
+
+  <script>
+    const J = window.JOLT;
+    document.getElementById('product-grid').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map((id) => J.card(J.byId(id))).join('');
+
+    const tile = (img, label, cat, h, shade = 'bg-black/25', d = 0) => `
+      <a href="shop.html?cat=${cat}" data-clip style="--d:${d}s" class="group relative block overflow-hidden rounded-xl ${h}">
+        <img src="${J.IMG(img)}" alt="" class="absolute inset-0 h-full w-full object-cover grayscale" />
+        <div class="absolute inset-0 ${shade}"></div>
+        <span class="absolute inset-0 grid place-items-center text-4xl font-medium tracking-tight text-white lg:text-[44px]">${label}</span>
+      </a>`;
+    const S = 'h-[260px] md:h-[300px]', T = 'h-[420px] md:h-[460px]';
+    document.getElementById('bento').innerHTML = `
+      <div class="flex flex-col gap-5">
+        ${tile('1552346154-21d32810aba3', 'Footwear', 'Footwear', S, 'bg-black/20')}
+        <div data-clip style="--d:.15s" class="group relative overflow-hidden rounded-xl ${T}">
+          <img src="${J.IMG('1622445275576-721325763afe')}" alt="" class="absolute inset-0 h-full w-full object-cover grayscale" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 flex flex-col items-center px-6 pb-12 text-center text-white">
+            <h3 class="text-4xl font-medium tracking-tight lg:text-[44px]">Headwear</h3>
+            <p class="mt-2 max-w-[260px] text-[13px] leading-snug text-white/90">Check our cool headwear collections. Get 10% off this new season!</p>
+            <a href="shop.html?cat=Headwear" class="mt-4 inline-flex h-10 items-center rounded-full bg-white px-12 text-[14px] font-medium text-ink btn-sweep">Discover</a>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-5">
+        ${tile('1544923246-77307dd654cb', 'Jacket', 'Jackets', T, 'bg-black/20', .1)}
+        ${tile('1548036328-c9fa89d128fa', 'Bags', 'Bags', S, 'bg-black/25', .25)}
+      </div>
+      <div class="flex flex-col gap-5">
+        ${tile('1520903920243-00d872a2d1c9', 'Accessories', 'Accessories', S, 'bg-black/25', .2)}
+        ${tile('1624378439575-d8705ad7ae80', 'Bottoms', 'Bottoms', T, 'bg-black/30', .35)}
+      </div>`;
+  </script>
+</body>
+</html>

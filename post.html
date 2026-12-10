@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Journal | Kyrios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw.js"></script>
+  <link rel="stylesheet" href="assets/jolt.css" />
+  <script src="assets/jolt.js"></script>
+</head>
+<body data-page="blog" class="bg-white text-ink antialiased">
+  <div data-announce></div>
+
+  <header id="hero" class="relative isolate overflow-hidden on-dark">
+    <img id="hero-img" data-hero-img src="" alt="" class="absolute inset-0 -z-10 h-full w-full object-cover grayscale" />
+    <div class="absolute inset-0 -z-10 bg-black/50"></div>
+    <div data-header="overlay"></div>
+    <div class="mx-auto flex min-h-[460px] max-w-[900px] flex-col items-center justify-center px-6 pb-16 pt-6 text-center text-white">
+      <a id="cat" href="blog.html" data-intro style="--d:.1s" class="rounded-full border border-white/50 px-3 py-1 text-[12px]"></a>
+      <h1 id="title" data-split class="mt-5 text-4xl font-medium leading-[1.05] tracking-[-0.02em] sm:text-6xl"></h1>
+      <p id="meta" data-intro class="mt-5 text-[14px] text-white/85"></p>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-[680px] px-6 pb-24 pt-14">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-3 text-[13px] text-mute">
+      <a href="index.html" class="hover:text-ink">Home</a><span aria-hidden="true">/</span>
+      <a href="blog.html" class="hover:text-ink">Blog</a>
+    </nav>
+    <article id="body" class="mt-8 space-y-6 text-[17px] leading-[1.7] text-ink/85"></article>
+
+    <aside class="mt-14 rounded-xl bg-card p-6">
+      <p class="text-[13px] text-mute">Shop the story</p>
+      <div id="shop" class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3"></div>
+    </aside>
+
+    <a href="blog.html" class="mt-12 inline-flex h-11 items-center rounded-full border border-ink px-10 text-[14px] font-medium hover:bg-ink hover:text-white">Back to Journal</a>
+  </main>
+
+  <div data-footer></div>
+
+  <script>
+    const J = window.JOLT;
+    const post = J.POSTS.find((x) => x.id === Number(new URLSearchParams(location.search).get('id'))) || J.POSTS[0];
+    document.title = `${post.title} | Kyrios`;
+    document.getElementById('hero-img').src = J.IMG(post.img, 2000);
+    const cat = document.getElementById('cat'); cat.textContent = post.cat;
+    document.getElementById('title').textContent = post.title;
+    document.getElementById('meta').textContent = `${post.date}, ${post.read} read`;
+    document.getElementById('body').innerHTML = `
+      <p class="text-[20px] leading-relaxed text-ink">${post.excerpt}</p>
+      <p>Start with what touches your skin. A thin merino or synthetic base moves sweat away while you climb, so you are not chilled when you stop. Cotton holds water and stays cold, so leave it for the drive home.</p>
+      <h2 class="pt-4 text-[26px] font-medium tracking-tight text-ink">Add warmth you can take off</h2>
+      <p>A fleece or insulated liner sits in the middle. Pick one that packs small: you will take it off on the way up and put it back on at the top. Our Kamenoko Liner folds into its own pocket for exactly this.</p>
+      <img src="${J.IMG('1578932750294-f5075e85f44a', 1400)}" alt="" class="aspect-[16/9] w-full rounded-xl object-cover grayscale" />
+      <h2 class="pt-4 text-[26px] font-medium tracking-tight text-ink">Finish with a shell</h2>
+      <p>The outer layer blocks wind and snow. Vents matter more than you think: open them on the climb and close them on the descent. If you run hot, size the shell so it fits over the liner without pulling at the shoulders.</p>
+      <p>Not sure what fits? Visit any <a href="stores.html" class="underline">Kyrios store</a> and we will help you build a layering set for your trip.</p>`;
+    document.getElementById('shop').innerHTML = [5, 7, 8].map((id) => J.card(J.byId(id))).join('');
+  </script>
+</body>
+</html>

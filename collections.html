@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Collections | Kyrios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="assets/tw.js"></script>
+  <link rel="stylesheet" href="assets/jolt.css" />
+  <script src="assets/jolt.js"></script>
+</head>
+<body data-page="collections" class="bg-white text-ink antialiased">
+  <div data-announce></div>
+
+  <header class="relative isolate overflow-hidden on-dark">
+    <img src="https://images.unsplash.com/photo-1578932750294-f5075e85f44a?w=2000&q=80&auto=format&fit=crop" data-hero-img alt="Rail of jackets in the Kyrios store" class="absolute inset-0 -z-10 h-full w-full object-cover grayscale" />
+    <div class="absolute inset-0 -z-10 bg-black/45"></div>
+    <div data-header="overlay"></div>
+    <div class="mx-auto flex min-h-[380px] max-w-[1440px] flex-col items-center justify-center px-6 pb-16 pt-8 text-center text-white">
+      <h1 data-split class="text-5xl font-medium tracking-[-0.03em] sm:text-6xl lg:text-[76px] lg:leading-none">Featured Collections</h1>
+      <p data-intro class="mt-5 max-w-[520px] text-[15px] text-white/90">Dare to mix and match! Check our collections to level up your fashion game</p>
+    </div>
+  </header>
+
+  <main id="rows" class="mx-auto max-w-[1440px] px-6 pb-12 pt-8 lg:px-10"></main>
+
+  <div data-newsletter-slot></div>
+  <div data-footer></div>
+
+  <script>
+    const J = window.JOLT;
+    const cols = [
+      { cat: 'Jackets', label: 'Jacket', img: '1544923246-77307dd654cb', text: 'Shells, liners and fleece for cold mornings and long ridgelines.' },
+      { cat: 'Footwear', label: 'Footwear', img: '1552346154-21d32810aba3', text: 'Camp shoes and trail-ready sneakers with grip where it counts.' },
+      { cat: 'Headwear', label: 'Headwear', img: '1622445275576-721325763afe', text: 'Caps and beanies. Get 10% off new season pieces.' },
+      { cat: 'Bags', label: 'Bags', img: '1548036328-c9fa89d128fa', text: 'Day bags and shoulder bags that carry the essentials, nothing more.' },
+      { cat: 'Bottoms', label: 'Bottoms', img: '1624378439575-d8705ad7ae80', text: 'Stretch pants, denim and joggers that move with you.' },
+      { cat: 'Accessories', label: 'Accessories', img: '1520903920243-00d872a2d1c9', text: 'Thermos, carabiners and shades for the small stuff.' },
+    ];
+    document.getElementById('rows').innerHTML = cols.map((c, i) => {
+      const items = J.PRODUCTS.filter((p) => p.cat === c.cat).slice(0, 3);
+      return `
+      <section class="grid gap-5 border-b border-line py-16 last:border-0 lg:grid-cols-[1fr_1.6fr] lg:gap-10">
+        <a href="shop.html?cat=${c.cat}" data-clip class="group relative block h-[380px] overflow-hidden rounded-xl lg:h-auto lg:min-h-[420px] ${i % 2 ? 'lg:order-2' : ''}">
+          <img src="${J.IMG(c.img)}" alt="" class="absolute inset-0 h-full w-full object-cover grayscale" />
+          <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/15 to-transparent"></div>
+          <div class="absolute inset-x-0 bottom-0 p-8 text-white">
+            <h2 class="text-4xl font-medium tracking-tight lg:text-[52px]">${c.label}</h2>
+            <p class="mt-2 max-w-[300px] text-[14px] text-white/90">${c.text}</p>
+            <span class="mt-5 inline-flex h-10 items-center rounded-full bg-white px-10 text-[14px] font-medium text-ink">Discover</span>
+          </div>
+        </a>
+        <div class="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3">
+          ${items.map(J.card).join('')}
+          ${items.length < 3 ? `
+          <a href="shop.html?cat=${c.cat}" class="flex aspect-[4/5] flex-col items-center justify-center rounded-xl bg-card p-6 text-center hover:bg-line sm:aspect-auto ${items.length === 1 ? 'sm:col-span-2' : ''}">
+            <span class="text-[22px] font-medium tracking-tight">See all ${c.label}</span>
+            <span class="mt-2 text-[14px] text-mute">${items.length} ${items.length === 1 ? 'piece' : 'pieces'} in store now, more landing this season.</span>
+            <span class="mt-5 inline-flex h-10 items-center rounded-full bg-ink px-10 text-[14px] font-medium text-white">See All</span>
+          </a>` : ''}
+        </div>
+      </section>`;
+    }).join('');
+  </script>
+</body>
+</html>
